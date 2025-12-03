@@ -51,7 +51,7 @@ module.exports = function (io) {
     socket.on("message", (msg) => {
       const { roomId, username } = db.get(socket.id) || {};
       if (roomId) {
-        io.to(roomId).emit("message", { username, msg, at: new Date() } );
+        io.to(roomId).emit("message", { id: socket.id, username, msg, at: new Date() } );
       }
     });
 
