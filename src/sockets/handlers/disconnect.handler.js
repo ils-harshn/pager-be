@@ -5,8 +5,16 @@ const handleDisconnect = (socket, io) => () => {
   const data = roomService.removeUser(socket.id);
   
   if (data) {
-    const { roomId } = data;
+    const { roomId, username } = data;
     const users = roomService.getRoomUsers(roomId);
+    
+    if (users.length > 0) {
+      roomService.addLog(roomId, "user_left", `${username} left the room`, { username });
+      
+      io.to(roomId).emit(SOCKET_EVENTS.UPDATE_LOGS, {
+        logs: roomService.getRoomLogs(roomId),
+      });
+    }
     
     socket.to(roomId).emit(SOCKET_EVENTS.UPDATE_USERS, {
       users: users.map((user) => ({

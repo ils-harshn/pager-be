@@ -21,11 +21,17 @@ const handleKickUser = (socket, io) => ({ socketId }) => {
       reason: "You were kicked by the room owner",
     });
 
+    roomService.addLog(kickerData.roomId, "user_kicked", `${userToKick.username} was kicked from the room`, { username: userToKick.username, kickedBy: kickerData.username });
+
     roomService.removeUser(socketId);
     socketToKick.disconnect(true);
 
     io.to(kickerData.roomId).emit(SOCKET_EVENTS.UPDATE_USERS, {
       users: roomService.getRoomUsers(kickerData.roomId),
+    });
+    
+    io.to(kickerData.roomId).emit(SOCKET_EVENTS.UPDATE_LOGS, {
+      logs: roomService.getRoomLogs(kickerData.roomId),
     });
   }
 };

@@ -2,6 +2,7 @@ class Room {
   constructor(id) {
     this.id = id;
     this.users = {};
+    this.logs = [];
   }
 
   addUser(id, data) {
@@ -30,6 +31,23 @@ class Room {
 
   isEmpty() {
     return this.getUserCount() === 0;
+  }
+
+  addLog(type, message, data = {}) {
+    this.logs.push({
+      type,
+      message,
+      data,
+      timestamp: new Date(),
+    });
+    // Keep only last 100 logs
+    if (this.logs.length > 100) {
+      this.logs.shift();
+    }
+  }
+
+  getLogs() {
+    return this.logs;
   }
 }
 

@@ -23,8 +23,14 @@ const handleApproveJoin = (socket, io) => ({ socketId }) => {
       id: socketId,
     });
     
+    roomService.addLog(data.roomId, "user_joined", `${data.username} joined the room`, { username: data.username });
+    
     io.to(data.roomId).emit(SOCKET_EVENTS.UPDATE_USERS, {
       users: roomService.getRoomUsers(data.roomId),
+    });
+    
+    io.to(data.roomId).emit(SOCKET_EVENTS.UPDATE_LOGS, {
+      logs: roomService.getRoomLogs(data.roomId),
     });
   }
 };

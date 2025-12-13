@@ -49,6 +49,18 @@ class RoomService {
     const owner = room.getOwner();
     return owner && owner.id === socketId;
   }
+
+  addLog(roomId, type, message, data = {}) {
+    const room = db.rooms[roomId];
+    if (room) {
+      room.addLog(type, message, data);
+    }
+  }
+
+  getRoomLogs(roomId) {
+    const room = db.rooms[roomId];
+    return room ? room.getLogs() : [];
+  }
 }
 
 module.exports = new RoomService();
