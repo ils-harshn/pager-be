@@ -42,10 +42,10 @@ class RoomService {
   isUserOwner(socketId, roomId) {
     const userData = db.get(socketId);
     if (!userData) return false;
-    
+
     const room = db.rooms[roomId];
     if (!room) return false;
-    
+
     const owner = room.getOwner();
     return owner && owner.id === socketId;
   }
@@ -53,13 +53,13 @@ class RoomService {
   isUserOwnerOrAdmin(socketId, roomId) {
     const userData = db.get(socketId);
     if (!userData) return false;
-    
+
     const room = db.rooms[roomId];
     if (!room) return false;
-    
+
     const owner = room.getOwner();
     if (owner && owner.id === socketId) return true;
-    
+
     return userData.isAdmin === true;
   }
 
@@ -95,6 +95,35 @@ class RoomService {
     if (room) {
       room.addLog(type, message, data);
     }
+  }
+
+  addFileToRoom(roomId, filename) {
+    const room = db.rooms[roomId];
+    if (room) {
+      room.addFile(filename);
+      db.trackFile(filename, roomId);
+    } else {
+      db.trackFile(filename, null);
+    }
+  }
+
+  trackOrphanedFile(filename) {
+    db.trackFile(filename, null);
+  }
+
+  cleanupOrphanedFiles() {
+    const orphanedFiles = db.getTrackedFiles(null);
+
+    orphanedFiles.forEach((filename) => {
+      db.deleteFile(filename);
+    });
+  }
+
+  getRoomFiles(roomId) {
+    const room = db.rooms[roomId];
+    const files = room ? room.getFiles() : [];
+
+    return files;
   }
 
   getRoomLogs(roomId) {
