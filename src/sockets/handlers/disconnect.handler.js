@@ -17,10 +17,7 @@ const handleDisconnect = (socket, io) => () => {
     }
     
     socket.to(roomId).emit(SOCKET_EVENTS.UPDATE_USERS, {
-      users: users.map((user) => ({
-        username: user.username,
-        id: user.id,
-      })),
+      users: roomService.getRoomUsers(roomId),
     });
     
     if (data.roomRequest) {

@@ -21,6 +21,8 @@ const handleApproveJoin = (socket, io) => ({ socketId }) => {
       username: data.username,
       owner: false,
       id: socketId,
+      avatar: data.avatar,
+      status: data.status,
     });
     
     roomService.addLog(data.roomId, "user_joined", `${data.username} joined the room`, { username: data.username });

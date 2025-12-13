@@ -1,13 +1,13 @@
 const db = require("../db");
 
 class RoomService {
-  createRoom(socketId, roomId, username) {
-    db.add(socketId, { roomId, username });
+  createRoom(socketId, roomId, userData) {
+    db.add(socketId, userData);
     return db.rooms[roomId];
   }
 
-  addUserWithRoomRequest(socketId, roomId, username) {
-    db.addUserWithRoomRequest(socketId, { roomId, username });
+  addUserWithRoomRequest(socketId, roomId, userData) {
+    db.addUserWithRoomRequest(socketId, userData);
   }
 
   approveUserJoin(socketId, data) {

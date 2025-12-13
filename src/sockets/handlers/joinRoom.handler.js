@@ -1,11 +1,18 @@
 const { SOCKET_EVENTS } = require("../../constants");
 const { roomService } = require("../../services");
 
-const handleJoinRoom = (socket, io) => ({ roomId, username }) => {
+const handleJoinRoom = (socket, io) => ({ roomId, username, avatar, status }) => {
   const room = roomService.getRoomById(roomId);
   
+  const userData = { 
+    roomId, 
+    username,
+    avatar: avatar || { color: "#3b82f6", emoji: "😀" },
+    status: status || ""
+  };
+  
   if (!room) {
-    roomService.createRoom(socket.id, roomId, username);
+    roomService.createRoom(socket.id, roomId, userData);
     roomService.addLog(roomId, "room_created", `Room created by ${username}`, { username });
     socket.to(roomId).emit(SOCKET_EVENTS.UPDATE_USERS, {
       users: roomService.getRoomUsers(roomId),
@@ -15,6 +22,8 @@ const handleJoinRoom = (socket, io) => ({ roomId, username }) => {
       username,
       id: socket.id,
       owner: true,
+      avatar: userData.avatar,
+      status: userData.status,
     });
     socket.emit(SOCKET_EVENTS.UPDATE_LOGS, {
       logs: roomService.getRoomLogs(roomId),
@@ -26,8 +35,9 @@ const handleJoinRoom = (socket, io) => ({ roomId, username }) => {
         username,
         socketId: socket.id,
         id: socket.id,
+        avatar: userData.avatar,
       });
-      roomService.addUserWithRoomRequest(socket.id, roomId, username);
+      roomService.addUserWithRoomRequest(socket.id, roomId, userData);
       roomService.addLog(roomId, "join_request", `${username} requested to join`, { username });
       io.to(roomId).emit(SOCKET_EVENTS.UPDATE_LOGS, {
         logs: roomService.getRoomLogs(roomId),
