@@ -1,5 +1,5 @@
-const { SOCKET_EVENTS } = require("../constants");
-const { roomService } = require("../services");
+const { SOCKET_EVENTS } = require("../../constants");
+const { roomService } = require("../../services");
 
 const handleDisconnect = (socket, io) => () => {
   const data = roomService.removeUser(socket.id);

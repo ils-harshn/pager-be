@@ -1,5 +1,5 @@
-const { SOCKET_EVENTS } = require("../constants");
-const { roomService } = require("../services");
+const { SOCKET_EVENTS } = require("../../constants");
+const { roomService } = require("../../services");
 
 const handleApproveJoin = (socket, io) => ({ socketId }) => {
   const approverData = roomService.getUserData(socket.id);

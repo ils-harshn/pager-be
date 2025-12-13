@@ -1,5 +1,5 @@
-const { SOCKET_EVENTS } = require("../constants");
-const { roomService } = require("../services");
+const { SOCKET_EVENTS } = require("../../constants");
+const { roomService } = require("../../services");
 
 const handleJoinRoom = (socket, io) => ({ roomId, username }) => {
   const room = roomService.getRoomById(roomId);

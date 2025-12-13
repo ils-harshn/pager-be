@@ -1,0 +1,33 @@
+const { SOCKET_EVENTS } = require("../../constants");
+const { roomService } = require("../../services");
+
+const handleKickUser = (socket, io) => ({ socketId }) => {
+  const kickerData = roomService.getUserData(socket.id);
+  if (!kickerData) return;
+
+  const room = roomService.getRoomById(kickerData.roomId);
+  if (!room) return;
+
+  const isOwner = roomService.isUserOwner(socket.id, kickerData.roomId);
+  if (!isOwner) return;
+
+  const userToKick = roomService.getUserData(socketId);
+  if (!userToKick || userToKick.roomId !== kickerData.roomId) return;
+
+  const socketToKick = io.sockets.sockets.get(socketId);
+
+  if (socketToKick) {
+    socketToKick.emit(SOCKET_EVENTS.USER_KICKED, {
+      reason: "You were kicked by the room owner",
+    });
+
+    roomService.removeUser(socketId);
+    socketToKick.disconnect(true);
+
+    io.to(kickerData.roomId).emit(SOCKET_EVENTS.UPDATE_USERS, {
+      users: roomService.getRoomUsers(kickerData.roomId),
+    });
+  }
+};
+
+module.exports = handleKickUser;

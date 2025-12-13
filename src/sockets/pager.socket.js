@@ -4,12 +4,14 @@ const {
   handleApproveJoin,
   handleMessage,
   handleDisconnect,
+  handleKickUser,
 } = require("./handlers");
 
 module.exports = function (io) {
   io.on(SOCKET_EVENTS.CONNECTION, (socket) => {
     socket.on(SOCKET_EVENTS.JOIN_ROOM, handleJoinRoom(socket, io));
     socket.on(SOCKET_EVENTS.APPROVE_JOIN, handleApproveJoin(socket, io));
+    socket.on(SOCKET_EVENTS.KICK_USER, handleKickUser(socket, io));
     socket.on(SOCKET_EVENTS.MESSAGE, handleMessage(socket, io));
     socket.on(SOCKET_EVENTS.DISCONNECT, handleDisconnect(socket, io));
   });
