@@ -17,6 +17,10 @@ class Room {
     return Object.values(this.users).find((user) => user.owner);
   }
 
+  getAdmins() {
+    return Object.values(this.users).filter((user) => user.isAdmin);
+  }
+
   getUsers() {
     return Object.values(this.users);
   }

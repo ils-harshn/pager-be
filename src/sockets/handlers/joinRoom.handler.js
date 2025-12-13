@@ -30,13 +30,26 @@ const handleJoinRoom = (socket, io) => ({ roomId, username, avatar, status }) =>
     });
   } else {
     const owner = roomService.getRoomOwner(roomId);
-    if (owner) {
-      io.to(owner.id).emit(SOCKET_EVENTS.JOIN_REQUEST, {
+    const admins = roomService.getRoomAdmins(roomId);
+    
+    if (owner || admins.length > 0) {
+      const joinRequestData = {
         username,
         socketId: socket.id,
         id: socket.id,
         avatar: userData.avatar,
+      };
+      
+      // Send to owner if exists
+      if (owner) {
+        io.to(owner.id).emit(SOCKET_EVENTS.JOIN_REQUEST, joinRequestData);
+      }
+      
+      // Send to all admins
+      admins.forEach(admin => {
+        io.to(admin.id).emit(SOCKET_EVENTS.JOIN_REQUEST, joinRequestData);
       });
+      
       roomService.addUserWithRoomRequest(socket.id, roomId, userData);
       roomService.addLog(roomId, "join_request", `${username} requested to join`, { username });
       io.to(roomId).emit(SOCKET_EVENTS.UPDATE_LOGS, {

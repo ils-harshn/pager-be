@@ -8,8 +8,8 @@ const handleKickUser = (socket, io) => ({ socketId }) => {
   const room = roomService.getRoomById(kickerData.roomId);
   if (!room) return;
 
-  const isOwner = roomService.isUserOwner(socket.id, kickerData.roomId);
-  if (!isOwner) return;
+  const isOwnerOrAdmin = roomService.isUserOwnerOrAdmin(socket.id, kickerData.roomId);
+  if (!isOwnerOrAdmin) return;
 
   const userToKick = roomService.getUserData(socketId);
   if (!userToKick || userToKick.roomId !== kickerData.roomId) return;

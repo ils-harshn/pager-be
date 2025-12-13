@@ -50,6 +50,46 @@ class RoomService {
     return owner && owner.id === socketId;
   }
 
+  isUserOwnerOrAdmin(socketId, roomId) {
+    const userData = db.get(socketId);
+    if (!userData) return false;
+    
+    const room = db.rooms[roomId];
+    if (!room) return false;
+    
+    const owner = room.getOwner();
+    if (owner && owner.id === socketId) return true;
+    
+    return userData.isAdmin === true;
+  }
+
+  makeUserAdmin(socketId) {
+    const userData = db.get(socketId);
+    if (userData) {
+      userData.isAdmin = true;
+      const room = db.rooms[userData.roomId];
+      if (room && room.users[socketId]) {
+        room.users[socketId].isAdmin = true;
+      }
+    }
+  }
+
+  revokeUserAdmin(socketId) {
+    const userData = db.get(socketId);
+    if (userData) {
+      userData.isAdmin = false;
+      const room = db.rooms[userData.roomId];
+      if (room && room.users[socketId]) {
+        room.users[socketId].isAdmin = false;
+      }
+    }
+  }
+
+  getRoomAdmins(roomId) {
+    const room = db.rooms[roomId];
+    return room ? room.getAdmins() : [];
+  }
+
   addLog(roomId, type, message, data = {}) {
     const room = db.rooms[roomId];
     if (room) {
