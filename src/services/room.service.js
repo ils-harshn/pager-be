@@ -130,6 +130,14 @@ class RoomService {
     const room = db.rooms[roomId];
     return room ? room.getLogs() : [];
   }
+
+  isUsernameInRoom(roomId, username) {
+    const room = db.rooms[roomId];
+    if (!room) return false;
+    
+    const users = room.getUsers();
+    return users.some(user => user.username.toLowerCase() === username.toLowerCase());
+  }
 }
 
 module.exports = new RoomService();

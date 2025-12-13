@@ -11,6 +11,14 @@ const handleJoinRoom = (socket, io) => ({ roomId, username, avatar, status }) =>
     status: status || ""
   };
   
+  // Check if username already exists in the room
+  if (room && roomService.isUsernameInRoom(roomId, username)) {
+    socket.emit(SOCKET_EVENTS.USERNAME_TAKEN, {
+      message: "Username is already taken in this room"
+    });
+    return;
+  }
+  
   if (!room) {
     roomService.createRoom(socket.id, roomId, userData);
     roomService.addLog(roomId, "room_created", `Room created by ${username}`, { username });

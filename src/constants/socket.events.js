@@ -18,6 +18,7 @@ const SOCKET_EVENTS = {
   MESSAGE: "message",
   UPDATE_USERS: "updateUsers",
   UPDATE_LOGS: "updateLogs",
+  USERNAME_TAKEN: "usernameTaken",
 };
 
 module.exports = SOCKET_EVENTS;
