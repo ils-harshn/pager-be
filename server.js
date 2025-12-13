@@ -2,15 +2,16 @@ const http = require("http");
 const app = require("./src/app");
 const { Server: SocketServer } = require("socket.io");
 const pagerSocket = require("./src/sockets/pager.socket");
+const { CONFIG } = require("./src/constants");
 
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT || CONFIG.DEFAULT_PORT;
 
 const server = http.createServer(app);
 
 const io = new SocketServer(server, {
   cors: {
-    origin: "*",
-    methods: ["GET", "POST"],
+    origin: CONFIG.CORS_ORIGIN,
+    methods: CONFIG.CORS_METHODS,
   },
 });
 

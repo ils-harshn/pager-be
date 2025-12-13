@@ -8,12 +8,28 @@ class Room {
     this.users[id] = data;
   }
 
+  removeUser(id) {
+    delete this.users[id];
+  }
+
   getOwner() {
     return Object.values(this.users).find((user) => user.owner);
   }
 
-  getIfUserExists(id) {
+  getUsers() {
+    return Object.values(this.users);
+  }
+
+  getUserCount() {
+    return Object.keys(this.users).length;
+  }
+
+  hasUser(id) {
     return !!this.users[id];
+  }
+
+  isEmpty() {
+    return this.getUserCount() === 0;
   }
 }
 
@@ -33,30 +49,45 @@ class DB {
     data.id = socketId;
     this.connections[socketId] = data;
     const { roomId } = data;
+    
     if (!this.rooms[roomId]) {
       this.rooms[roomId] = new Room(roomId);
       data.owner = true;
     }
+    
     data.roomRequest = false;
     this.rooms[roomId].addUser(socketId, data);
   }
 
   remove(socketId) {
     const data = this.connections[socketId];
+    
     if (data) {
       const { roomId } = data;
-      if (this.rooms[roomId]) {
-        delete this.rooms[roomId].users[socketId];
-        if (Object.keys(this.rooms[roomId].users).length === 0) {
+      const room = this.rooms[roomId];
+      
+      if (room) {
+        room.removeUser(socketId);
+        
+        if (room.isEmpty()) {
           delete this.rooms[roomId];
         }
       }
     }
+    
     delete this.connections[socketId];
   }
 
   get(socketId) {
     return this.connections[socketId];
+  }
+
+  getRoom(roomId) {
+    return this.rooms[roomId];
+  }
+
+  hasRoom(roomId) {
+    return !!this.rooms[roomId];
   }
 }
 
